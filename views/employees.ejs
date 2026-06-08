@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Сотрудники</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --accent: #ff8c42;
+            --accent-dark: #ff5722;
+            --accent-glow: rgba(255, 140, 66, 0.3);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0c0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        body.compact .employee-card {
+            padding: 15px !important;
+        }
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background-color: #15181c;
+            border-right: 1px solid #2a2e35;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .logo {
+            padding: 0 25px 30px 25px;
+            border-bottom: 1px solid #2a2e35;
+            margin-bottom: 25px;
+        }
+        .logo h1 {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        .logo span {
+            font-size: 0.9em;
+            color: #888;
+            display: block;
+            margin-top: 5px;
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+        .nav-item {
+            margin-bottom: 8px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #b0b7c3;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 1.2em;
+            width: 24px;
+            text-align: center;
+        }
+        .nav-link:hover {
+            background-color: #2a2e35;
+            color: var(--accent);
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .user-section {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 25px;
+            border-top: 1px solid #2a2e35;
+            background-color: #15181c;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: white;
+            overflow: hidden;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-name {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 3px;
+        }
+        .user-role {
+            font-size: 0.8em;
+            color: var(--accent);
+        }
+        .logout-btn {
+            color: #888;
+            text-decoration: none;
+            font-size: 1.2em;
+            transition: color 0.3s;
+        }
+        .logout-btn:hover {
+            color: var(--accent-dark);
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2a2e35;
+        }
+        .page-title {
+            font-size: 2em;
+            font-weight: 600;
+            color: white;
+        }
+        .page-title span {
+            color: var(--accent);
+            margin-right: 10px;
+        }
+        .date-badge {
+            background-color: #15181c;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: var(--accent);
+            font-weight: 500;
+            border: 1px solid #2a2e35;
+        }
+        .search-filter-section {
+            background-color: #15181c;
+            border: 1px solid #2a2e35;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .search-filter-section input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+        #resetFilters:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .employee-card {
+            background-color: #15181c;
+            border: 1px solid #2a2e35;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .employee-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 25px var(--accent-glow);
+        }
+        .employee-header {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .employee-avatar {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: white;
+            border: 2px solid white;
+            overflow: hidden;
+        }
+        .employee-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .employee-header-info {
+            flex: 1;
+        }
+        .employee-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+        .employee-department {
+            font-size: 0.9em;
+            opacity: 0.9;
+            color: white;
+        }
+        .employee-body {
+            padding: 20px;
+        }
+        .employee-position {
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .employee-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: #1e2228;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .detail-item {
+            font-size: 0.95em;
+        }
+        .detail-label {
+            font-size: 0.75em;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+        .detail-value {
+            color: white;
+            font-weight: 500;
+        }
+        .employee-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #2a2e35;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #1e2228;
+            border-radius: 8px;
+        }
+        .stat-number {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-label {
+            font-size: 0.8em;
+            color: #888;
+        }
+        .phone {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        .empty-message {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 60px;
+            background: #15181c;
+            border: 1px solid #2a2e35;
+            border-radius: 15px;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e2228;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="themeData" data-color="<%= userTheme %>" data-font="<%= userFont %>" style="display: none;"></div>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>⚡ ToolTrack</h1>
+                <span>Учет спецоснастки</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <i class="fas fa-chart-pie"></i>
+                        <span><%= user.роль === 'Администратор' ? 'Выдачи и брони' : 'Брони' %></span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/items" class="nav-link">
+                        <i class="fas fa-tools"></i>
+                        <span>Предметы</span>
+                    </a>
+                </li>
+                <% if (user.роль === 'Сотрудник') { %>
+                <li class="nav-item">
+                    <a href="/booking" class="nav-link">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Забронировать</span>
+                    </a>
+                </li>
+                <% } %>
+                <% if (user.роль === 'Администратор') { %>
+                <li class="nav-item">
+                    <a href="/employees" class="nav-link active">
+                        <i class="fas fa-users"></i>
+                        <span>Сотрудники</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/analytics" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Аналитика</span>
+                    </a>
+                </li>
+                <% } %>
+                <li class="nav-item">
+                    <a href="/profile" class="nav-link">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Профиль</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/settings" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Настройки</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <% if (user.аватар_url) { %>
+                            <img src="<%= user.аватар_url %>" alt="Avatar">
+                        <% } else { %>
+                            <%= user.фио ? user.фио.charAt(0).toUpperCase() : 'U' %>
+                        <% } %>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name"><%= user.логин %></div>
+                        <div class="user-role"><%= user.роль %></div>
+                    </div>
+                    <a href="/logout" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <span>👥</span> Сотрудники предприятия
+                </h1>
+                <div class="date-badge">
+                    <i class="far fa-calendar-alt"></i>
+                    <%= new Date().toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                </div>
+            </div>
+
+
+            <div class="search-filter-section">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+                    <div style="flex: 2; min-width: 250px;">
+                        <label style="display: block; margin-bottom: 8px; color: #888; font-size: 0.9em;">
+                            <i class="fas fa-search"></i> Поиск сотрудника:
+                        </label>
+                        <input type="text" id="searchInput" placeholder="Поиск по ФИО, отделу, должности, табельному номеру или телефону..." 
+                               style="width: 100%; padding: 10px 15px; background-color: #1e2228; border: 1px solid #2a2e35; border-radius: 8px; color: white;">
+                    </div>
+                    <div>
+                        <button id="resetFilters" style="padding: 10px 20px; background-color: #2a2e35; border: 1px solid #2a2e35; border-radius: 8px; color: #b0b7c3; cursor: pointer;">
+                            <i class="fas fa-undo-alt"></i> Сбросить
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="employees-grid" id="employeesGrid">
+                <% if (employees && employees.length > 0) { 
+                    employees.forEach(function(emp) { %>
+                    <div class="employee-card fade-in" 
+                         data-fio="<%= emp.фио?.toLowerCase() || '' %>"
+                         data-department="<%= emp.отдел?.toLowerCase() || '' %>"
+                         data-position="<%= emp.должность?.toLowerCase() || '' %>"
+                         data-tabnum="<%= emp.табельныйНомер?.toLowerCase() || '' %>"
+                         data-phone="<%= emp.телефон?.toLowerCase() || '' %>"
+                         data-email="<%= emp.email?.toLowerCase() || '' %>"
+                         onclick="location.href='/employee/<%= emp.id %>'">
+                        <div class="employee-header">
+                            <div class="employee-avatar">
+                                <% if (emp.фото_url) { %>
+                                    <img src="<%= emp.фото_url %>" alt="<%= emp.фио %>">
+                                <% } else { %>
+                                    <%= emp.фио ? emp.фио.charAt(0).toUpperCase() : '?' %>
+                                <% } %>
+                            </div>
+                            <div class="employee-header-info">
+                                <div class="employee-name"><%= emp.фио %></div>
+                                <div class="employee-department"><%= emp.отдел %></div>
+                            </div>
+                        </div>
+                        <div class="employee-body">
+                            <div class="employee-position">
+                                <%= emp.должность || 'Сотрудник' %>
+                            </div>
+                            <div class="employee-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Табельный номер</div>
+                                    <div class="detail-value"><%= emp.табельныйНомер || '—' %></div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Телефон</div>
+                                    <div class="detail-value phone">
+                                        <i class="fas fa-phone-alt" style="font-size: 0.8em; margin-right: 3px;"></i>
+                                        <%= emp.телефон || '—' %>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Email</div>
+                                    <div class="detail-value">
+                                        <i class="fas fa-envelope" style="font-size: 0.8em; margin-right: 3px;"></i>
+                                        <%= emp.email || '—' %>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Логин</div>
+                                    <div class="detail-value">
+                                        <i class="fas fa-user-circle" style="font-size: 0.8em; margin-right: 3px;"></i>
+                                        <%= emp.логин || '—' %>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="employee-stats">
+                                <div class="stat-item">
+                                    <div class="stat-number"><%= emp.вещей_на_руках || 0 %></div>
+                                    <div class="stat-label">На руках</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number"><%= emp.всего_брали || 0 %></div>
+                                    <div class="stat-label">Всего брал</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }); } %>
+            </div>
+
+            <div id="emptyMessage" class="empty-message" style="display: none;">
+                <i class="fas fa-search" style="font-size: 3em; color: #2a2e35; margin-bottom: 15px; display: block;"></i>
+                <p style="color: #888;">Ничего не найдено</p>
+                <p style="color: #666; font-size: 0.9em;">Попробуйте изменить поисковый запрос</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        function filterEmployees() {
+            const searchValue = document.getElementById('searchInput')?.value.toLowerCase().trim() || '';
+            
+            const grid = document.getElementById('employeesGrid');
+            if (!grid) return;
+            
+            const cards = grid.querySelectorAll('.employee-card');
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                const fio = card.getAttribute('data-fio') || '';
+                const department = card.getAttribute('data-department') || '';
+                const position = card.getAttribute('data-position') || '';
+                const tabnum = card.getAttribute('data-tabnum') || '';
+                const phone = card.getAttribute('data-phone') || '';
+                const email = card.getAttribute('data-email') || '';
+
+                const matchesSearch = searchValue === '' || 
+                                      fio.includes(searchValue) || 
+                                      department.includes(searchValue) || 
+                                      position.includes(searchValue) || 
+                                      tabnum.includes(searchValue) || 
+                                      phone.includes(searchValue) || 
+                                      email.includes(searchValue);
+                
+                if (matchesSearch) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            const emptyMessage = document.getElementById('emptyMessage');
+            if (emptyMessage) {
+                if (visibleCount === 0 && cards.length > 0) {
+                    emptyMessage.style.display = 'block';
+                } else {
+                    emptyMessage.style.display = 'none';
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const resetBtn = document.getElementById('resetFilters');
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', filterEmployees);
+            }
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function() {
+                    if (searchInput) searchInput.value = '';
+                    filterEmployees();
+                });
+            }
+        });
+
+        function applyTheme() {
+            var themeData = document.getElementById('themeData');
+            if (!themeData) return;
+            var color = themeData.getAttribute('data-color') || 'orange';
+            var fontSize = themeData.getAttribute('data-font') || 'medium';
+            var compact = themeData.getAttribute('data-compact') === '1';
+            
+            var accent, accentDark, accentGlow;
+            if (color === 'orange') { accent = '#ff8c42'; accentDark = '#ff5722'; accentGlow = 'rgba(255, 140, 66, 0.3)'; }
+            else if (color === 'blue') { accent = '#4299ff'; accentDark = '#2277ff'; accentGlow = 'rgba(66, 153, 255, 0.3)'; }
+            else if (color === 'green') { accent = '#42ff8c'; accentDark = '#22cc77'; accentGlow = 'rgba(66, 255, 140, 0.3)'; }
+            else if (color === 'purple') { accent = '#9f42ff'; accentDark = '#7f22ff'; accentGlow = 'rgba(159, 66, 255, 0.3)'; }
+            else if (color === 'pink') { accent = '#ff42a5'; accentDark = '#ff2277'; accentGlow = 'rgba(255, 66, 165, 0.3)'; }
+            else if (color === 'cyan') { accent = '#42fff5'; accentDark = '#22ccdd'; accentGlow = 'rgba(66, 255, 245, 0.3)'; }
+            else { accent = '#ff8c42'; accentDark = '#ff5722'; accentGlow = 'rgba(255, 140, 66, 0.3)'; }
+            
+            document.documentElement.style.setProperty('--accent', accent);
+            document.documentElement.style.setProperty('--accent-dark', accentDark);
+            document.documentElement.style.setProperty('--accent-glow', accentGlow);
+            
+            var fontSizePx = fontSize === 'small' ? '12px' : (fontSize === 'medium' ? '14px' : '16px');
+            document.body.style.fontSize = fontSizePx;
+            
+            if (compact) document.body.classList.add('compact');
+            else document.body.classList.remove('compact');
+        }
+        applyTheme();
+    </script>
+</body>
+</html>

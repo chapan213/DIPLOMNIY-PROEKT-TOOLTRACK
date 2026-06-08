@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Выдача предмета</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --accent: #ff8c42;
+            --accent-dark: #ff5722;
+            --accent-glow: rgba(255, 140, 66, 0.3);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0c0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        body.compact .form-container {
+            padding: 15px !important;
+        }
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background-color: #15181c;
+            border-right: 1px solid #2a2e35;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .logo {
+            padding: 0 25px 30px 25px;
+            border-bottom: 1px solid #2a2e35;
+            margin-bottom: 25px;
+        }
+        .logo h1 {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        .logo span {
+            font-size: 0.9em;
+            color: #888;
+            display: block;
+            margin-top: 5px;
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+        .nav-item {
+            margin-bottom: 8px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #b0b7c3;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 1.2em;
+            width: 24px;
+            text-align: center;
+        }
+        .nav-link:hover {
+            background-color: #2a2e35;
+            color: var(--accent);
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .user-section {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 25px;
+            border-top: 1px solid #2a2e35;
+            background-color: #15181c;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: white;
+            overflow: hidden;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-name {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 3px;
+        }
+        .user-role {
+            font-size: 0.8em;
+            color: var(--accent);
+        }
+        .logout-btn {
+            color: #888;
+            text-decoration: none;
+            font-size: 1.2em;
+            transition: color 0.3s;
+        }
+        .logout-btn:hover {
+            color: var(--accent-dark);
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2a2e35;
+        }
+        .page-title {
+            font-size: 2em;
+            font-weight: 600;
+            color: white;
+        }
+        .page-title span {
+            color: var(--accent);
+            margin-right: 10px;
+        }
+        .date-badge {
+            background-color: #15181c;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: var(--accent);
+            font-weight: 500;
+            border: 1px solid #2a2e35;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #15181c;
+            border: 1px solid #2a2e35;
+            border-radius: 15px;
+            padding: 30px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b0b7c3;
+            font-weight: 500;
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent);
+            font-size: 1.1em;
+        }
+        select, input {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            background-color: #1e2228;
+            border: 1px solid #2a2e35;
+            border-radius: 10px;
+            color: white;
+            font-size: 1em;
+            transition: all 0.3s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff8c42'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 20px;
+        }
+        select option {
+            background-color: #15181c;
+            color: white;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px var(--accent-glow);
+        }
+        .error {
+            background-color: rgba(244, 67, 54, 0.15);
+            border: 1px solid #f44336;
+            color: #f44336;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .success {
+            background-color: rgba(76, 175, 80, 0.15);
+            border: 1px solid #4caf50;
+            color: #4caf50;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .info-box {
+            background-color: #1e2228;
+            border: 1px solid #2a2e35;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            color: #b0b7c3;
+        }
+        .item-details {
+            background-color: #1e2228;
+            border: 1px solid #2a2e35;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            display: none;
+        }
+        .item-details.show {
+            display: block;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2a2e35;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .date-hint {
+            margin-top: 8px;
+            font-size: 0.9em;
+            color: #888;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e2228;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="themeData" data-color="<%= userTheme %>" data-font="<%= userFont %>" style="display: none;"></div>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>⚡ ToolTrack</h1>
+                <span>Учет спецоснастки</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <i class="fas fa-chart-pie"></i>
+                        <span><%= user.роль === 'Администратор' ? 'Выдачи и брони' : 'Брони' %></span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/items" class="nav-link">
+                        <i class="fas fa-tools"></i>
+                        <span>Предметы</span>
+                    </a>
+                </li>
+                <% if (user.роль === 'Сотрудник') { %>
+                <li class="nav-item">
+                    <a href="/booking" class="nav-link">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Забронировать</span>
+                    </a>
+                </li>
+                <% } %>
+                <% if (user.роль === 'Администратор') { %>
+                <li class="nav-item">
+                    <a href="/employees" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Сотрудники</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/analytics" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Аналитика</span>
+                    </a>
+                </li>
+                <% } %>
+                <li class="nav-item">
+                    <a href="/profile" class="nav-link">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Профиль</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/settings" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Настройки</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <% if (user.аватар_url) { %>
+                            <img src="<%= user.аватар_url %>" alt="Avatar">
+                        <% } else { %>
+                            <%= user.фио ? user.фио.charAt(0).toUpperCase() : 'U' %>
+                        <% } %>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name"><%= user.логин %></div>
+                        <div class="user-role"><%= user.роль %></div>
+                    </div>
+                    <a href="/logout" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <span>📦</span> Выдача предмета
+                </h1>
+                <div class="date-badge">
+                    <i class="far fa-calendar-alt"></i>
+                    <%= new Date().toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                </div>
+            </div>
+
+            <div class="form-container fade-in">
+                <% if (error) { %>
+                    <div class="error">
+                        <i class="fas fa-exclamation-circle"></i> <%= error %>
+                    </div>
+                <% } %>
+                <% if (success) { %>
+                    <div class="success">
+                        <i class="fas fa-check-circle"></i> <%= success %>
+                        <div style="margin-top: 15px;">
+                            <a href="/" style="color: #4caf50;">Вернуться на главную</a>
+                        </div>
+                    </div>
+                <% } %>
+                
+                <div class="info-box">
+                    <i class="fas fa-info-circle" style="color: var(--accent); margin-right: 8px;"></i>
+                    Выберите предмет из списка. Если не указать дату возврата, она будет рассчитана автоматически.
+                </div>
+                
+                <form method="POST" action="/take-item">
+                    <div class="form-group">
+                        <label><i class="fas fa-tools" style="color: var(--accent); margin-right: 5px;"></i> Выберите предмет:</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-box"></i>
+                            <select name="предметId" id="itemSelect" required>
+                                <option value="">-- Выберите предмет --</option>
+                                <% items.forEach(item => { %>
+                                    <option value="<%= item.id %>" 
+                                            data-max-days="<%= item.макс_срок_дней %>"
+                                            data-status="<%= item.статус %>"
+                                            data-inventory="<%= item.инвентарныйНомер %>">
+                                        <%= item.наименование %> (Инв. №: <%= item.инвентарныйНомер %>) - <%= item.статус %>
+                                    </option>
+                                <% }) %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="item-details" id="itemDetails">
+                        <div class="detail-row">
+                            <span>Статус:</span>
+                            <span style="color: var(--accent);" id="itemStatus"></span>
+                        </div>
+                        <div class="detail-row">
+                            <span>Инвентарный номер:</span>
+                            <span id="itemInventory"></span>
+                        </div>
+                        <div class="detail-row">
+                            <span>Максимальный срок:</span>
+                            <span id="itemMaxDays"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt" style="color: var(--accent); margin-right: 5px;"></i> Дата возврата (необязательно):</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar"></i>
+                            <input type="date" name="датаВозврата" id="returnDate">
+                        </div>
+                        <div class="date-hint" id="dateHint"></div>
+                    </div>
+                    
+                    <button type="submit">
+                        <i class="fas fa-hand-holding"></i> Подтвердить получение
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const itemSelect = document.getElementById('itemSelect');
+        const itemDetails = document.getElementById('itemDetails');
+        const itemStatus = document.getElementById('itemStatus');
+        const itemInventory = document.getElementById('itemInventory');
+        const itemMaxDays = document.getElementById('itemMaxDays');
+        const returnDate = document.getElementById('returnDate');
+        const dateHint = document.getElementById('dateHint');
+
+        itemSelect.addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            if (this.value) {
+                const maxDays = parseInt(selected.dataset.maxDays);
+                const status = selected.dataset.status;
+                const inventory = selected.dataset.inventory;
+                itemStatus.textContent = status;
+                itemInventory.textContent = inventory;
+                itemMaxDays.textContent = maxDays + ' дней';
+                const today = new Date();
+                const recommendedDate = new Date(today);
+                recommendedDate.setDate(today.getDate() + maxDays);
+                const day = String(recommendedDate.getDate()).padStart(2, '0');
+                const month = String(recommendedDate.getMonth() + 1).padStart(2, '0');
+                const year = recommendedDate.getFullYear();
+                dateHint.innerHTML = `Рекомендуемая дата: ${day}.${month}.${year} (через ${maxDays} дней)`;
+                if (status !== 'В наличии') {
+                    itemDetails.classList.remove('show');
+                    alert('Этот предмет недоступен для выдачи!');
+                    this.value = '';
+                } else {
+                    itemDetails.classList.add('show');
+                }
+            } else {
+                itemDetails.classList.remove('show');
+                dateHint.innerHTML = '';
+            }
+        });
+
+        returnDate.addEventListener('change', function() {
+            if (this.value) {
+                const selectedDate = new Date(this.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (selectedDate < today) {
+                    alert('Дата не может быть в прошлом!');
+                    this.value = '';
+                }
+            }
+        });
+
+        function applyTheme() {
+            var themeData = document.getElementById('themeData');
+            if (!themeData) return;
+            var color = themeData.getAttribute('data-color') || 'orange';
+            var fontSize = themeData.getAttribute('data-font') || 'medium';
+            var compact = themeData.getAttribute('data-compact') === '1';
+            
+            var accent, accentDark, accentGlow;
+            if (color === 'orange') { accent = '#ff8c42'; accentDark = '#ff5722'; accentGlow = 'rgba(255, 140, 66, 0.3)'; }
+            else if (color === 'blue') { accent = '#4299ff'; accentDark = '#2277ff'; accentGlow = 'rgba(66, 153, 255, 0.3)'; }
+            else if (color === 'green') { accent = '#42ff8c'; accentDark = '#22cc77'; accentGlow = 'rgba(66, 255, 140, 0.3)'; }
+            else if (color === 'purple') { accent = '#9f42ff'; accentDark = '#7f22ff'; accentGlow = 'rgba(159, 66, 255, 0.3)'; }
+            else if (color === 'pink') { accent = '#ff42a5'; accentDark = '#ff2277'; accentGlow = 'rgba(255, 66, 165, 0.3)'; }
+            else if (color === 'cyan') { accent = '#42fff5'; accentDark = '#22ccdd'; accentGlow = 'rgba(66, 255, 245, 0.3)'; }
+            else { accent = '#ff8c42'; accentDark = '#ff5722'; accentGlow = 'rgba(255, 140, 66, 0.3)'; }
+            
+            document.documentElement.style.setProperty('--accent', accent);
+            document.documentElement.style.setProperty('--accent-dark', accentDark);
+            document.documentElement.style.setProperty('--accent-glow', accentGlow);
+            
+            var fontSizePx = fontSize === 'small' ? '12px' : (fontSize === 'medium' ? '14px' : '16px');
+            document.body.style.fontSize = fontSizePx;
+            
+            if (compact) document.body.classList.add('compact');
+            else document.body.classList.remove('compact');
+        }
+        applyTheme();
+    </script>
+</body>
+</html>

@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Предметы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --accent: #ff8c42;
+            --accent-dark: #ff5722;
+            --accent-glow: rgba(255, 140, 66, 0.3);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0c0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        body.compact .stat-card,
+        body.compact .section {
+            padding: 15px !important;
+        }
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background-color: #15181c;
+            border-right: 1px solid #2a2e35;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .logo {
+            padding: 0 25px 30px 25px;
+            border-bottom: 1px solid #2a2e35;
+            margin-bottom: 25px;
+        }
+        .logo h1 {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        .logo span {
+            font-size: 0.9em;
+            color: #888;
+            display: block;
+            margin-top: 5px;
+        }
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+        .nav-item {
+            margin-bottom: 8px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #b0b7c3;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 1.2em;
+            width: 24px;
+            text-align: center;
+        }
+        .nav-link:hover {
+            background-color: #2a2e35;
+            color: var(--accent);
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .user-section {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 25px;
+            border-top: 1px solid #2a2e35;
+            background-color: #15181c;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: white;
+            overflow: hidden;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-name {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 3px;
+        }
+        .user-role {
+            font-size: 0.8em;
+            color: var(--accent);
+        }
+        .logout-btn {
+            color: #888;
+            text-decoration: none;
+            font-size: 1.2em;
+            transition: color 0.3s;
+        }
+        .logout-btn:hover {
+            color: var(--accent-dark);
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2a2e35;
+        }
+        .page-title {
+            font-size: 2em;
+            font-weight: 600;
+            color: white;
+        }
+        .page-title span {
+            color: var(--accent);
+            margin-right: 10px;
+        }
+        .date-badge {
+            background-color: #15181c;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: var(--accent);
+            font-weight: 500;
+            border: 1px solid #2a2e35;
+        }
+        .search-filter-section {
+            background-color: #15181c;
+            border: 1px solid #2a2e35;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .search-filter-section input:focus,
+        .search-filter-section select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+        .reset-btn {
+            padding: 10px 20px;
+            background-color: #1e2228;
+            border: 1px solid #2a2e35;
+            border-radius: 8px;
+            color: #b0b7c3;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .reset-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .table-container {
+            background-color: #15181c;
+            border: 1px solid #2a2e35;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .table-container tbody tr {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .table-container tbody tr:hover {
+            background-color: #2a2e35;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background-color: #1e2228;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 18px 15px;
+            text-align: left;
+            border-bottom: 2px solid #2a2e35;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #2a2e35;
+            color: #e0e0e0;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85em;
+            display: inline-block;
+        }
+        .status-1, .status-В_наличии {
+            background-color: rgba(76, 175, 80, 0.15);
+            color: #4caf50;
+            border: 1px solid #4caf50;
+        }
+        .status-2, .status-Выдан {
+            background-color: rgba(255, 140, 66, 0.15);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        .status-3 {
+            background-color: rgba(244, 67, 54, 0.15);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+        .status-4 {
+            background-color: rgba(158, 158, 158, 0.15);
+            color: #9e9e9e;
+            border: 1px solid #9e9e9e;
+        }
+        .status-6, .status-Забронирован {
+            background-color: rgba(33, 150, 243, 0.15);
+            color: #2196f3;
+            border: 1px solid #2196f3;
+        }
+        .type-badge {
+            background-color: #1e2228;
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            border: 1px solid #2a2e35;
+        }
+        .btn-edit {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.85em;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+        .btn-save {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+        }
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #15181c;
+            border: 1px solid #2a2e35;
+            border-radius: 15px;
+            padding: 25px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2a2e35;
+        }
+        .modal-header h2 {
+            color: var(--accent);
+            font-size: 1.5em;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 28px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .close-modal:hover {
+            color: var(--accent);
+        }
+        .modal-section {
+            margin-bottom: 20px;
+        }
+        .modal-section h3 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .info-row {
+            padding: 8px 0;
+            border-bottom: 1px solid #2a2e35;
+            display: flex;
+            justify-content: space-between;
+        }
+        .info-row span:first-child {
+            color: #888;
+        }
+        .info-row span:last-child {
+            font-weight: 500;
+        }
+        .defects-textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: #1e2228;
+            border: 1px solid #2a2e35;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95em;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #2a2e35;
+        }
+        .history-employee {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        .history-date {
+            font-size: 0.85em;
+            color: #888;
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .notification.success {
+            background-color: #4caf50;
+        }
+        .notification.error {
+            background-color: #f44336;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e2228;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="themeData" data-color="<%= userTheme %>" data-font="<%= userFont %>" style="display: none;"></div>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>⚡ ToolTrack</h1>
+                <span>Учет спецоснастки</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <i class="fas fa-chart-pie"></i>
+                        <span><%= user.роль === 'Администратор' ? 'Выдачи и брони' : 'Брони' %></span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/items" class="nav-link active">
+                        <i class="fas fa-tools"></i>
+                        <span>Предметы</span>
+                    </a>
+                </li>
+                <% if (user.роль === 'Сотрудник') { %>
+                <li class="nav-item">
+                    <a href="/booking" class="nav-link">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Забронировать</span>
+                    </a>
+                </li>
+                <% } %>
+                <% if (user.роль === 'Администратор') { %>
+                <li class="nav-item">
+                    <a href="/employees" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Сотрудники</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/analytics" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Аналитика</span>
+                    </a>
+                </li>
+                <% } %>
+                <li class="nav-item">
+                    <a href="/profile" class="nav-link">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Профиль</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/settings" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Настройки</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <% if (user.аватар_url) { %>
+                            <img src="<%= user.аватар_url %>" alt="Avatar">
+                        <% } else { %>
+                            <%= user.фио ? user.фио.charAt(0).toUpperCase() : 'U' %>
+                        <% } %>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name"><%= user.логин %></div>
+                        <div class="user-role"><%= user.роль %></div>
+                    </div>
+                    <a href="/logout" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <span>🔧</span> Склад спецоснастки
+                </h1>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <% if (user && user.роль === 'Администратор') { %>
+                        <a href="/item/add" class="btn-edit" style="padding: 10px 20px;">
+                            <i class="fas fa-plus"></i> Добавить предмет
+                        </a>
+                    <% } %>
+                    <div class="date-badge">
+                        <i class="far fa-calendar-alt"></i>
+                        <%= new Date().toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-filter-section">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+                    <div style="flex: 2; min-width: 200px;">
+                        <label style="display: block; margin-bottom: 8px; color: #888; font-size: 0.9em;">
+                            <i class="fas fa-search"></i> Поиск:
+                        </label>
+                        <input type="text" id="searchInput" placeholder="Поиск по наименованию или инвентарному номеру..." 
+                               style="width: 100%; padding: 10px 15px; background-color: #1e2228; border: 1px solid #2a2e35; border-radius: 8px; color: white;">
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
+                        <label style="display: block; margin-bottom: 8px; color: #888; font-size: 0.9em;">
+                            <i class="fas fa-filter"></i> Тип предмета:
+                        </label>
+                        <select id="typeFilter" style="width: 100%; padding: 10px 15px; background-color: #1e2228; border: 1px solid #2a2e35; border-radius: 8px; color: white;">
+                            <option value="all">Все типы</option>
+                            <option value="Ручной инструмент">Ручной инструмент</option>
+                            <option value="Электроинструмент">Электроинструмент</option>
+                            <option value="Спецодежда">Спецодежда</option>
+                            <option value="Средства защиты">Средства защиты</option>
+                            <option value="Оснастка">Оснастка</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
+                        <label style="display: block; margin-bottom: 8px; color: #888; font-size: 0.9em;">
+                            <i class="fas fa-chart-line"></i> Статус:
+                        </label>
+                        <select id="statusFilter" style="width: 100%; padding: 10px 15px; background-color: #1e2228; border: 1px solid #2a2e35; border-radius: 8px; color: white;">
+                            <option value="all">Все статусы</option>
+                            <option value="В наличии">В наличии</option>
+                            <option value="Выдан">Выдан</option>
+                            <option value="На ремонте">На ремонте</option>
+                            <option value="Списан">Списан</option>
+                            <option value="Забронирован">Забронирован</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="resetFilters" class="reset-btn">
+                            <i class="fas fa-undo-alt"></i> Сбросить
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table" id="mainTable">
+                    <thead>
+                        <tr>
+                            <th>Наименование</th>
+                            <th>Тип</th>
+                            <th>Инвентарный номер</th>
+                            <th>Статус</th>
+                            <% if (user && user.роль === 'Администратор') { %>
+                                <th>Действие</th>
+                            <% } %>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <% if (items && items.length > 0) { 
+                            for (let i = 0; i < items.length; i++) { 
+                                let item = items[i]; %>
+                            <tr data-id="<%= item.id %>" data-name="<%= item.наименование?.toLowerCase() || '' %>" 
+                                data-inventory="<%= item.инвентарныйНомер?.toLowerCase() || '' %>"
+                                data-type="<%= item.тип || '' %>"
+                                data-status="<%= item.статус || '' %>"
+                                data-statusid="<%= item.статусId %>">
+                                <td><%= item.наименование %></td>
+                                <td><span class="type-badge"><%= item.тип %></span></td>
+                                <td><%= item.инвентарныйНомер %></td>
+                                <td>
+                                    <span class="status-badge status-<%= item.статусId %>">
+                                        <%= item.статус %>
+                                    </span>
+                                </td>
+                                <% if (user && user.роль === 'Администратор') { %>
+                                    <td class="text-center">
+                                        <% if (item.статус !== 'Выдан') { %>
+                                            <a href="/item/edit/<%= item.id %>" class="btn-edit">
+                                                <i class="fas fa-edit"></i> Редактировать
+                                            </a>
+                                        <% } else { %>
+                                            <span style="color: #888; font-size: 0.85em;">
+                                                <i class="fas fa-lock"></i> Редактирование недоступно
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                <% } %>
+                            </tr>
+                        <% } } else { %>
+                            <tr class="empty-row">
+                                <td colspan="<%= (user && user.роль === 'Администратор') ? 5 : 4 %>" class="empty-message">
+                                    <i class="fas fa-box-open" style="font-size: 2em; color: #2a2e35; margin-bottom: 10px; display: block;"></i>
+                                    Нет предметов в базе
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Информация о предмете</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="modalBody">
+                <div style="text-align: center; padding: 20px;">
+                    <i class="fas fa-spinner fa-spin"></i> Загрузка...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" style="display: none;"></div>
+
+    <script>
+        
+        let currentItemId = null;
+        
+        function showNotification(message, type) {
+            let notification = document.getElementById('notification');
+            if (!notification) {
+                const div = document.createElement('div');
+                div.id = 'notification';
+                div.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999;';
+                document.body.appendChild(div);
+                notification = div;
+            }
+            notification.style.display = 'block';
+            notification.className = 'notification ' + type;
+            notification.innerHTML = message;
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.animation = '';
+                }, 300);
+            }, 3000);
+        }
+        
+        function openItemModal(itemId) {
+            currentItemId = itemId;
+            const modal = document.getElementById('itemModal');
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = '<div style="text-align: center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Загрузка...</div>';
+            modal.style.display = 'flex';
+            
+            fetch(`/api/item-details/${itemId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        modalBody.innerHTML = `<div style="color: #f44336; padding: 20px;">Ошибка: ${data.error}</div>`;
+                        return;
+                    }
+                    
+                    let statusClass = '';
+                    if (data.статус === 'В наличии') statusClass = 'status-1';
+                    else if (data.статус === 'Выдан') statusClass = 'status-2';
+                    else if (data.статус === 'На ремонте') statusClass = 'status-3';
+                    else if (data.статус === 'Списан') statusClass = 'status-4';
+                    else statusClass = 'status-6';
+                    
+                    let historyHtml = '';
+                    if (data.history && data.history.length > 0) {
+                        data.history.forEach(h => {
+                            let statusText = '';
+                            if (h.статус === 'Выдано') statusText = '📤 Выдано';
+                            else if (h.статус === 'Возвращено') statusText = '📥 Возвращено';
+                            else if (h.статус === 'Просрочено') statusText = '⚠️ Просрочено';
+                            else statusText = h.статус;
+                            
+                            historyHtml += `
+                                <div class="history-item">
+                                    <div class="history-employee">${h.сотрудник || '—'}</div>
+                                    <div class="history-date">${h.датаВыдачи ? new Date(h.датаВыдачи).toLocaleDateString() : ''} → ${statusText}</div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        historyHtml = '<div style="color: #888; text-align: center;">История выдач отсутствует</div>';
+                    }
+                    
+                    modalBody.innerHTML = `
+                        <div class="modal-section">
+                            <h3>Основная информация</h3>
+                            <div class="info-row"><span>Наименование:</span><span>${data.наименование || '—'}</span></div>
+                            <div class="info-row"><span>Инвентарный номер:</span><span>${data.инвентарныйНомер || '—'}</span></div>
+                            <div class="info-row"><span>Тип:</span><span>${data.тип || '—'}</span></div>
+                            <div class="info-row"><span>Статус:</span><span class="status-badge ${statusClass}" style="display: inline-block;">${data.статус || '—'}</span></div>
+                            <div class="info-row"><span>Макс. срок выдачи:</span><span>${data.макс_срок_дней || 0} дней</span></div>
+                        </div>
+                        <div class="modal-section">
+                            <h3>📋 Текущий держатель</h3>
+                            <div class="info-row"><span>Сотрудник:</span><span>${data.текущий_держатель || '— (не выдан)'}</span></div>
+                        </div>
+                        <div class="modal-section">
+                            <h3>🔧 Техническое состояние</h3>
+                            <textarea id="defectsText" class="defects-textarea" rows="3" placeholder="Введите дефекты или состояние предмета...">${escapeHtml(data.техническое_состояние || '')}</textarea>
+                            <button id="saveDefectsBtn" class="btn-edit btn-save" style="width: 100%; justify-content: center;">
+                                <i class="fas fa-save"></i> Сохранить состояние
+                            </button>
+                        </div>
+                        <div class="modal-section">
+                            <h3>📜 История выдач (последние 10)</h3>
+                            ${historyHtml}
+                        </div>
+                    `;
+                    
+                    document.getElementById('saveDefectsBtn').onclick = function() {
+                        const newDefects = document.getElementById('defectsText').value;
+                        saveDefects(data.id, newDefects);
+                    };
+                })
+                .catch(error => {
+                    modalBody.innerHTML = `<div style="color: #f44336; padding: 20px;">Ошибка загрузки: ${error.message}</div>`;
+                });
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+        
+        function saveDefects(itemId, defects) {
+            fetch(`/api/item-defects/${itemId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ техническое_состояние: defects })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Состояние предмета сохранено', 'success');
+                } else {
+                    showNotification('❌ Ошибка: ' + (data.error || 'Не удалось сохранить'), 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('❌ Ошибка соединения', 'error');
+            });
+        }
+        
+        document.querySelector('.close-modal').onclick = function() {
+            document.getElementById('itemModal').style.display = 'none';
+        };
+        window.onclick = function(event) {
+            const modal = document.getElementById('itemModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        function bindRowClickEvents() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                if (row.classList.contains('empty-row')) return;
+                row.removeEventListener('click', row.clickHandler);
+                row.clickHandler = function(e) {
+                    if (e.target.closest('.btn-edit') || e.target.closest('a')) return;
+                    const itemId = row.getAttribute('data-id');
+                    if (itemId) openItemModal(itemId);
+                };
+                row.addEventListener('click', row.clickHandler);
+            });
+        }
+        
+
+        function filterTable() {
+            const searchValue = document.getElementById('searchInput')?.value.toLowerCase().trim() || '';
+            const typeValue = document.getElementById('typeFilter')?.value || 'all';
+            const statusValue = document.getElementById('statusFilter')?.value || 'all';
+            
+            const tbody = document.getElementById('tableBody');
+            if (!tbody) return;
+            
+            const rows = tbody.querySelectorAll('tr');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                if (row.classList.contains('empty-row')) return;
+                const name = row.getAttribute('data-name') || '';
+                const inventory = row.getAttribute('data-inventory') || '';
+                const type = row.getAttribute('data-type') || '';
+                const status = row.getAttribute('data-status') || '';
+                const matchesSearch = searchValue === '' || name.includes(searchValue) || inventory.includes(searchValue);
+                const matchesType = typeValue === 'all' || type === typeValue;
+                const matchesStatus = statusValue === 'all' || status === statusValue;
+                if (matchesSearch && matchesType && matchesStatus) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            let emptyMessage = tbody.querySelector('.filter-empty-message');
+            if (visibleCount === 0 && !document.querySelector('.empty-row')) {
+                if (!emptyMessage) {
+                    emptyMessage = document.createElement('tr');
+                    emptyMessage.className = 'filter-empty-message';
+                    const theadRow = document.querySelector('#mainTable thead tr');
+                    let colCount = 4;
+                    if (theadRow) {
+                        colCount = theadRow.querySelectorAll('th').length;
+                    }
+                    emptyMessage.innerHTML = `<td colspan="${colCount}" class="empty-message" style="text-align: center; padding: 40px; color: #888;">
+                        <i class="fas fa-search" style="font-size: 2em; color: #2a2e35; margin-bottom: 10px; display: block;"></i>
+                        Ничего не найдено
+                    </td>`;
+                    tbody.appendChild(emptyMessage);
+                }
+            } else if (emptyMessage) {
+                emptyMessage.remove();
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            bindRowClickEvents();
+            
+            const searchInput = document.getElementById('searchInput');
+            const typeFilter = document.getElementById('typeFilter');
+            const statusFilter = document.getElementById('statusFilter');
+            const resetBtn = document.getElementById('resetFilters');
+            
+            if (searchInput) searchInput.addEventListener('input', filterTable);
+            if (typeFilter) typeFilter.addEventListener('change', filterTable);
+            if (statusFilter) statusFilter.addEventListener('change', filterTable);
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function() {
+                    if (searchInput) searchInput.value = '';
+                    if (typeFilter) typeFilter.value = 'all';
+                    if (statusFilter) statusFilter.value = 'all';
+                    filterTable();
+                });
+            }
+        });
+
+        function applyTheme() {
+            var themeData = document.getElementById('themeData');
+            if (!themeData) return;
+            var color = themeData.getAttribute('data-color') || 'orange';
+            var fontSize = themeData.getAttribute('data-font') || 'medium';
+            var compact = themeData.getAttribute('data-compact') === '1';
+            
+            var accent, accentDark, accentGlow;
+            if (color === 'orange') { accent = '#ff8c42'; accentDark = '#ff5722'; accentGlow = 'rgba(255, 140, 66, 0.3)'; }
+            else if (color === 'blue') { accent = '#4299ff'; accentDark = '#2277ff'; accentGlow = 'rgba(66, 153, 255, 0.3)'; }
+            else if (color === 'green') { accent = '#42ff8c'; accentDark = '#22cc77'; accentGlow = 'rgba(66, 255, 140, 0.3)'; }
+            else if (color === 'purple') { accent = '#9f42ff'; accentDark = '#7f22ff'; accentGlow = 'rgba(159, 66, 255, 0.3)'; }
+            else if (color === 'pink') { accent = '#ff42a5'; accentDark = '#ff2277'; accentGlow = 'rgba(255, 66, 165, 0.3)'; }
+            else if (color === 'cyan') { accent = '#42fff5'; accentDark = '#22ccdd'; accentGlow = 'rgba(66, 255, 245, 0.3)'; }
+            else { accent = '#ff8c42'; accentDark = '#ff5722'; accentGlow = 'rgba(255, 140, 66, 0.3)'; }
+            
+            document.documentElement.style.setProperty('--accent', accent);
+            document.documentElement.style.setProperty('--accent-dark', accentDark);
+            document.documentElement.style.setProperty('--accent-glow', accentGlow);
+            
+            var fontSizePx = fontSize === 'small' ? '12px' : (fontSize === 'medium' ? '14px' : '16px');
+            document.body.style.fontSize = fontSizePx;
+            
+            if (compact) document.body.classList.add('compact');
+            else document.body.classList.remove('compact');
+        }
+        applyTheme();
+    </script>
+</body>
+</html>
